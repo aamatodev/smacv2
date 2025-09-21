@@ -581,7 +581,7 @@ class StarCraft2Env(MultiAgentEnv):
                     60, "*"
                 )
             )
-        return self.get_obs(), self.get_state()
+        return self.get_obs(), self.get_state(), {"full_obs": [self.get_obs_agent(i, fully_observable=True) for i in self.agents]}
 
     def _restart(self):
         """Restart the environment by killing all units on the map.
@@ -718,6 +718,8 @@ class StarCraft2Env(MultiAgentEnv):
             reward /= self.max_reward / self.reward_scale_rate
 
         self.reward = reward
+
+        info["full_obs"] = [self.get_obs_agent(i, fully_observable=True) for i in self.agents]
 
         return reward, terminated, info
 
@@ -1534,7 +1536,7 @@ class StarCraft2Env(MultiAgentEnv):
                     if self.conic_fov
                     else dist < sight_range
                 )
-                if enemy_visible:
+                if enemy_visible or fully_observable:
                     if self.enemy_tags[e_id] is None:
                         self.obs_enemies[e_id, agent_id] = 1
                         self.enemy_tags[e_id] = agent_id
